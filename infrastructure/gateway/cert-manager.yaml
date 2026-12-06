@@ -1,0 +1,20 @@
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: shop-selfsigned
+  namespace: infra
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: shop-local
+  namespace: infra
+spec:
+  secretName: shop-local-tls
+  issuerRef:
+    name: shop-selfsigned
+    kind: Issuer
+  dnsNames:
+    - shop.local

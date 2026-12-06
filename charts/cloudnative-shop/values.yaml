@@ -1,0 +1,38 @@
+nameOverride: ""
+imagePullSecrets: []
+frontend:
+  image: { repository: cloudnative-shop-frontend, tag: "1.0.0", pullPolicy: IfNotPresent }
+  replicas: 2
+  service: { port: 8080 }
+api:
+  image: { repository: cloudnative-shop-api, tag: "1.0.0", pullPolicy: IfNotPresent }
+  replicas: 2
+  service: { port: 3000 }
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+worker:
+  image: { repository: cloudnative-shop-worker, tag: "1.0.0", pullPolicy: IfNotPresent }
+  replicas: 1
+postgres:
+  image: { repository: postgres, tag: "16-alpine" }
+  database: shop
+  username: shop
+  password: change-me-local-only
+  storage: 2Gi
+gateway:
+  enabled: true
+  className: envoy
+  hostname: shop.local
+  tlsSecretName: shop-local-tls
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  cpuUtilization: 70
+canary:
+  enabled: false
+  stableWeight: 90
+  canaryWeight: 10
+cronjob:
+  schedule: "0 2 * * *"

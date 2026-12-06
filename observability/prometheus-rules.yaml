@@ -1,0 +1,23 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: cloudnative-shop-alerts
+  namespace: monitoring
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: cloudnative-shop
+      rules:
+        - alert: CloudNativeShopHighApi5xx
+          expr: sum(rate(http_requests_total{status=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_total[5m])), 0.001) > 0.05
+          for: 2m
+          labels: { severity: warning }
+          annotations:
+            summary: API 5xx rate is above 5 percent
+        - alert: CloudNativeShopApiUnavailable
+          expr: up{job=~".*cloudnative-shop.*"} == 0
+          for: 2m
+          labels: { severity: critical }
+          annotations:
+            summary: CloudNative Shop API scrape target is down

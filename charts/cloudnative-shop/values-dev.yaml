@@ -1,0 +1,11 @@
+frontend:
+  replicas: 1
+api:
+  replicas: 1
+hpa:
+  minReplicas: 1
+  maxReplicas: 4
+postgres:
+  storage: 1Gi
+gateway:
+  hostname: shop.local
